@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Build and review a room-by-room restoration estimate."
+    />
+    <title>Restoration estimate</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./src/styles.css" />
+    <script type="module" src="./src/app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Fieldwork estimates home">
+        <span class="brand-mark" aria-hidden="true">F</span>
+        <span>fieldwork<span class="brand-subtitle">RESTORATION ESTIMATES</span></span>
+      </a>
+      <div class="draft-status"><span aria-hidden="true"></span> Draft estimate</div>
+    </header>
+
+    <main>
+      <section class="page-heading" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">ESTIMATE WORKSPACE</p>
+          <h1 id="page-title">Build the repair scope</h1>
+          <p class="intro">
+            Add measured work room by room. Review every line before sharing an estimate.
+          </p>
+        </div>
+        <button class="button button-secondary print-button" id="print-estimate" type="button">
+          <span aria-hidden="true">↗</span> Print / Save PDF
+        </button>
+      </section>
+
+      <section class="job-card" aria-labelledby="job-details-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">01 &nbsp; JOB DETAILS</p>
+            <h2 id="job-details-title">Identify this estimate</h2>
+          </div>
+          <span class="optional-note">Optional</span>
+        </div>
+        <div class="job-fields">
+          <label>
+            Work order / claim
+            <input id="work-order" type="text" placeholder="e.g. WO-1048" autocomplete="off" />
+          </label>
+          <label>
+            Property
+            <input id="property" type="text" placeholder="Street address or property name" autocomplete="off" />
+          </label>
+          <label>
+            Prepared by
+            <input id="technician" type="text" placeholder="Technician name" autocomplete="name" />
+          </label>
+        </div>
+      </section>
+
+      <div class="workspace-grid">
+        <section class="entry-card" aria-labelledby="entry-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">02 &nbsp; MEASURED WORK</p>
+              <h2 id="entry-title">Add a line item</h2>
+            </div>
+          </div>
+          <p class="helper-copy">
+            Enter verified site measurements and your company’s rate. Example values are
+            shown as placeholders only.
+          </p>
+
+          <form id="item-form">
+            <div class="form-row">
+              <label>
+                Room / area
+                <input id="room" name="room" type="text" placeholder="e.g. Kitchen" required />
+              </label>
+              <label>
+                Work item
+                <input id="description" name="description" type="text" placeholder="e.g. Drywall removal" required />
+              </label>
+            </div>
+
+            <label class="measurement-select">
+              How is it measured?
+              <select id="measurement-type" name="measurement-type">
+                <option value="wall_area">Wall area · length × height</option>
+                <option value="floor_area">Floor area · length × width</option>
+                <option value="linear">Linear measurement</option>
+                <option value="count">Item count</option>
+              </select>
+            </label>
+
+            <div class="measurement-fields" id="measurement-fields">
+              <div class="measurement-group" data-measurement="wall_area">
+                <label>
+                  Wall length <span class="unit-hint">(ft)</span>
+                  <input id="wall-length" type="number" min="0.01" step="0.01" placeholder="12" inputmode="decimal" />
+                </label>
+                <label>
+                  Removal height <span class="unit-hint">(ft)</span>
+                  <input id="wall-height" type="number" min="0.01" step="0.01" placeholder="2" inputmode="decimal" />
+                </label>
+              </div>
+              <div class="measurement-group" data-measurement="floor_area" hidden>
+                <label>
+                  Floor length <span class="unit-hint">(ft)</span>
+                  <input id="floor-length" type="number" min="0.01" step="0.01" placeholder="12" inputmode="decimal" disabled />
+                </label>
+                <label>
+                  Floor width <span class="unit-hint">(ft)</span>
+                  <input id="floor-width" type="number" min="0.01" step="0.01" placeholder="10" inputmode="decimal" disabled />
+                </label>
+              </div>
+              <div class="measurement-group" data-measurement="linear" hidden>
+                <label>
+                  Length <span class="unit-hint">(ft)</span>
+                  <input id="linear-length" type="number" min="0.01" step="0.01" placeholder="12" inputmode="decimal" disabled />
+                </label>
+              </div>
+              <div class="measurement-group" data-measurement="count" hidden>
+                <label>
+                  Quantity <span class="unit-hint">(each)</span>
+                  <input id="count-quantity" type="number" min="1" step="1" placeholder="1" inputmode="numeric" disabled />
+                </label>
+              </div>
+            </div>
+
+            <div class="form-row rate-row">
+              <label>
+                Unit rate <span class="unit-hint">(USD)</span>
+                <input id="unit-rate" name="unit-rate" type="number" min="0" step="0.01" placeholder="2.50" inputmode="decimal" required />
+              </label>
+              <div class="calculation-preview" aria-live="polite">
+                <span class="preview-label">QUANTITY PREVIEW</span>
+                <strong id="quantity-preview">Enter measurements to preview</strong>
+                <span id="amount-preview" class="amount-preview"></span>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <span class="form-note">The rate is editable per line.</span>
+              <button class="button button-primary" type="submit">
+                <span aria-hidden="true">＋</span> Add to estimate
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <aside class="summary-card" aria-labelledby="summary-title">
+          <p class="eyebrow">ESTIMATE SUMMARY</p>
+          <h2 id="summary-title">Review your scope</h2>
+          <div class="summary-count"><strong id="item-count">0</strong><span>line items</span></div>
+          <div class="summary-total">
+            <span>Included subtotal <small>USD</small></span>
+            <strong id="subtotal">$0.00</strong>
+          </div>
+          <p class="summary-disclaimer">
+            Subtotal only. Taxes, overhead &amp; profit, depreciation, and other adjustments
+            are not included.
+          </p>
+          <div class="review-note">
+            <span class="review-icon" aria-hidden="true">✓</span>
+            <p><strong>Technician review required</strong><br />Confirm measurements, scope, and company pricing before sharing.</p>
+          </div>
+          <button class="button button-primary summary-print" id="print-estimate-secondary" type="button">
+            Print / Save PDF
+          </button>
+        </aside>
+      </div>
+
+      <section class="items-section" aria-labelledby="items-title">
+        <div class="items-heading">
+          <div>
+            <p class="eyebrow">03 &nbsp; ITEMIZED ESTIMATE</p>
+            <h2 id="items-title">Scope &amp; pricing</h2>
+          </div>
+          <span class="items-help">Uncheck a line to exclude it from the subtotal.</span>
+        </div>
+        <div id="empty-state" class="empty-state">
+          <span class="empty-icon" aria-hidden="true">＋</span>
+          <strong>No line items yet</strong>
+          <span>Your measured work will appear here for review.</span>
+        </div>
+        <div class="table-wrap" id="table-wrap" hidden>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" class="include-heading">Include</th>
+                <th scope="col">Room &amp; work item</th>
+                <th scope="col">Measurement</th>
+                <th scope="col" class="numeric">Quantity</th>
+                <th scope="col" class="numeric">Rate (USD)</th>
+                <th scope="col" class="numeric">Amount (USD)</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="estimate-lines"></tbody>
+          </table>
+        </div>
+        <div class="print-footer">
+          Draft prepared for technician review · Quantities and rates should be verified on site.
+        </div>
+      </section>
+
+      <footer class="privacy-note">
+        <span aria-hidden="true">◈</span>
+        This draft stays in this browser tab and is not saved or sent to a server.
+      </footer>
+    </main>
+  </body>
+</html>
